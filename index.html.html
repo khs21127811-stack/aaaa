@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>감성 멀티 앱 - 폰트 크기 최적화본</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    color: white;
+    font-family: 'Pretendard', sans-serif;
+    transition: transform 0.5s ease;
+    
+    background:
+        radial-gradient(circle at 20% 30%, rgba(255,215,0,0.4), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(200,200,200,0.3), transparent 40%),
+        conic-gradient(red, orange, yellow, lime, cyan, blue, purple, magenta, red);
+    background-size: 200% 200%, 200% 200%, 400% 400%;
+
+    animation: 
+        moveGold 7s linear infinite,
+        moveSilver 9s linear infinite,
+        moveRainbow 11s linear infinite;
+}
+
+/* 💥 배경 터치 폭발 효과 */
+.explosion {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: explode 0.8s ease-out forwards;
+    z-index: 9999;
+}
+@keyframes explode {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(20); opacity: 0; }
+}
+
+@keyframes moveGold {
+    0%   { background-position: 10% 20%, 0 0, 0 0; }
+    25%  { background-position: 80% 40%, 0 0, 0 0; }
+    50%  { background-position: 30% 80%, 0 0, 0 0; }
+    75%  { background-position: 70% 10%, 0 0, 0 0; }
+    100% { background-position: 10% 20%, 0 0, 0 0; }
+}
+
+@keyframes moveSilver {
+    0%   { background-position: 0 0, 80% 20%, 0 0; }
+    25%  { background-position: 0 0, 20% 70%, 0 0; }
+    50%  { background-position: 0 0, 90% 90%, 0 0; }
+    75%  { background-position: 0 0, 40% 10%, 0 0; }
+    100% { background-position: 0 0, 80% 20%, 0 0; }
+}
+
+@keyframes moveRainbow {
+    0%   { background-position: 0 0, 0 0, 0% 50%; }
+    25%  { background-position: 0 0, 0 0, 80% 10%; }
+    50%  { background-position: 0 0, 0 0, 30% 90%; }
+    75%  { background-position: 0 0, 0 0, 90% 60%; }
+    100% { background-position: 0 0, 0 0, 0% 50%; }
+}
+
+#bgCanvas { 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    z-index: -1; 
+    pointer-events: none; 
+}
+
+.app {
+    max-width: 450px;
+    margin: 30px auto;
+    padding: 25px;
+    text-align: center;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    position: relative;
+    z-index: 100;
+}
+
+.tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
+.tab { display: flex; flex-direction: column; align-items: center; width: 75px; }
+.tabs button { 
+    width: 65px; height: 65px; border: none; border-radius: 18px; 
+    background: rgba(255,255,255,0.12); color: white; cursor: pointer; 
+    font-size: 30px; display: flex; align-items: center; justify-content: center;
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.tabs button.active { 
+    background: linear-gradient(135deg,#22c55e,#4ade80); 
+    transform: scale(1.1);
+    box-shadow: 0 5px 15px rgba(34, 197, 94, 0.4);
+}
+.tab-label { font-size: 13px; margin-top: 8px; font-weight: 600; opacity: 0.9; }
+
+.section { display: none; min-height: 400px; }
+.section.active { display: block; }
+
+textarea, input { 
+    width: 90%; padding: 15px; border-radius: 15px; border: none; 
+    background: rgba(255,255,255,0.2); color: white; margin-bottom: 15px; font-size: 18px; 
+}
+button.main { 
+    padding: 18px; width: 100%; border: none; border-radius: 15px; 
+    background: linear-gradient(135deg,#22c55e,#4ade80); 
+    color: white; font-weight: bold; cursor: pointer; font-size: 20px;
+}
+
+/* 🎡 룰렛 결과 (적절한 크기로 재조정) */
+#rouletteResult { 
+    font-size: 45px; /* 기존 대비 가독성 강화 */
+    font-weight: 800; 
+    margin-top: 25px; 
+    color: #4ade80; 
+    text-shadow: 0 2px 5px rgba(0,0,0,0.5); 
+}
+.wheel-container { position: relative; width: 320px; height: 320px; margin: 25px auto; }
+.pointer { position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: 45px; z-index: 10; }
+
+/* ⏱️ 타이머 숫자 (적절한 크기로 재조정) */
+.timer { 
+    font-size: 80px; /* 너무 커서 깨지지 않도록 조정 */
+    font-weight: 900; 
+    margin: 30px 0; 
+    color: #4ade80; 
+}
+#timerResult { font-size: 32px; font-weight: bold; margin-top: 20px; }
+
+/* 📖 조언 결과 (적절한 크기로 재조정) */
+#bookResult { 
+    font-size: 38px; 
+    font-weight: bold; 
+    margin-top: 30px; 
+    line-height: 1.2;
+}
+
+/* 🆚 밸런스 결과 (적절한 크기로 재조정) */
+#vsResult { 
+    font-size: 40px; 
+    color: #4ade80; 
+    margin-top:20px; 
+    font-weight:bold;
+}
+</style>
+</head>
+<body onclick="createExplosion(event)">
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="app">
+    <div class="tabs">
+        <div class="tab"><button onclick="show('roulette', this)" class="active">🎡</button><div class="tab-label">룰렛</div></div>
+        <div class="tab"><button onclick="show('timer', this)">⏱️</button><div class="tab-label">타이밍</div></div>
+        <div class="tab"><button onclick="show('book', this)">📖</button><div class="tab-label">조언</div></div>
+        <div class="tab"><button onclick="show('vs', this)">🆚</button><div class="tab-label">밸런스</div></div>
+    </div>
+
+    <div id="roulette" class="section active">
+        <textarea id="choices" rows="2" placeholder="항목 입력 (엔터)"></textarea>
+        <button class="main" onclick="spin()">룰렛 돌리기</button>
+        <div class="wheel-container">
+            <div class="pointer">🔻</div>
+            <canvas id="wheel" width="320" height="320"></canvas>
+        </div>
+        <div id="rouletteResult">행운을 빌어요!</div>
+    </div>
+
+    <div id="timer" class="section">
+        <p style="font-size: 20px;">목표: <span id="target" style="font-weight:bold; color:#4ade80;">-</span></p>
+        <div class="timer" id="time">0.00</div>
+        <button class="main" onclick="startGame()" style="margin-bottom:12px;">시작</button>
+        <button class="main" onclick="stopGame()">멈춰!</button>
+        <div id="timerResult"></div>
+    </div>
+
+    <div id="book" class="section">
+        <input id="bookInput" type="text" placeholder="고민을 입력하세요...">
+        <button class="main" onclick="answer()">조언 듣기</button>
+        <div id="bookResult"></div>
+    </div>
+
+    <div id="vs" class="section">
+        <div id="vsQ" style="font-size: 22px; margin-bottom:25px; font-weight: bold;"></div>
+        <div style="display: flex; gap: 12px; flex-direction: column;">
+            <div class="card" id="A" onclick="pick('A')" style="padding:25px; background:rgba(255,255,255,0.1); border-radius:15px; cursor:pointer; font-size:20px; font-weight:bold;"></div>
+            <div class="card" id="B" onclick="pick('B')" style="padding:25px; background:rgba(255,255,255,0.1); border-radius:15px; cursor:pointer; font-size:20px; font-weight:bold;"></div>
+        </div>
+        <div id="vsResult"></div>
+        <button class="main" onclick="nextQ()" style="margin-top:20px;">다음 문제</button>
+    </div>
+</div>
+
+<script>
+function createExplosion(e) {
+    if(e.target.tagName === 'BUTTON' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    const exp = document.createElement('div');
+    exp.className = 'explosion';
+    exp.style.left = e.clientX + 'px';
+    exp.style.top = e.clientY + 'px';
+    exp.style.background = `hsl(${Math.random() * 360}, 100%, 70%)`;
+    document.body.appendChild(exp);
+    setTimeout(() => exp.remove(), 800);
+}
+
+function show(id, btn){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+const canvasWheel = document.getElementById("wheel");
+const ctx = canvasWheel.getContext("2d");
+let angle = 0, options = ["옵션1", "옵션2", "옵션3", "옵션4"];
+
+function drawWheel(){
+    const centerX = 160, centerY = 160, radius = 150;
+    let arc = 2 * Math.PI / options.length;
+    ctx.clearRect(0,0,320,320);
+    options.forEach((o, i) => {
+        let s = angle + i * arc;
+        ctx.fillStyle = `hsl(${i * 360 / options.length}, 70%, 60%)`;
+        ctx.beginPath(); ctx.moveTo(centerX, centerY); ctx.arc(centerX, centerY, radius, s, s + arc); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save(); ctx.translate(centerX, centerY); ctx.rotate(s + arc/2);
+        ctx.fillStyle = "white"; ctx.textAlign = "right"; ctx.font = "bold 24px Pretendard"; 
+        ctx.fillText(o.substring(0, 6), radius - 20, 10); ctx.restore();
+    });
+    ctx.strokeStyle = "white"; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(centerX, centerY, radius, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = "white"; ctx.beginPath(); ctx.arc(centerX, centerY, 25, 0, Math.PI*2); ctx.fill();
+}
+drawWheel();
+
+function spin(){
+    const input = document.getElementById("choices").value.split("\n").filter(v => v.trim());
+    if(input.length < 2) return alert("2개 이상의 항목을 입력하세요!");
+    options = input;
+    document.body.style.animationDuration = "1s, 1.2s, 1.5s";
+    let winnerIndex = Math.floor(Math.random() * options.length);
+    let totalRotation = 2 * Math.PI * 10 + (-(winnerIndex * (2*Math.PI/options.length) + (2*Math.PI/options.length)/2) - Math.PI/2);
+    let start = null;
+    function animateSpin(t){
+        if(!start) start = t; let progress = (t - start) / 4000;
+        let easing = 1 - Math.pow(1 - progress, 4); angle = totalRotation * easing;
+        drawWheel(); if(progress < 1) requestAnimationFrame(animateSpin);
+        else {
+            document.getElementById("rouletteResult").innerText = options[winnerIndex];
+            document.body.style.animationDuration = "7s, 9s, 11s";
+        }
+    }
+    requestAnimationFrame(animateSpin);
+}
+
+let startT, interval, target;
+function startGame(){
+    target = (Math.random() * 9 + 1).toFixed(1);
+    document.getElementById("target").innerText = target + "초";
+    startT = Date.now(); clearInterval(interval);
+    interval = setInterval(() => { document.getElementById("time").innerText = ((Date.now() - startT) / 1000).toFixed(2); }, 10);
+}
+function stopGame(){
+    clearInterval(interval); let final = (Date.now() - startT) / 1000;
+    document.getElementById("timerResult").innerText = `결과: ${final}s`;
+}
+
+const answers = ["무조건 고!", "조금만 더 참아", "너를 믿어봐", "행운이 따를 거야", "다시 시도해봐","시간이 해결해 줄거야!","넌 할 수 있어!"];
+function answer(){ document.getElementById("bookResult").innerText = "💬 " + answers[Math.floor(Math.random()*answers.length)]; }
+
+const qs = [
+["내가 사랑하지만 나를 사랑하지 않는 연인","나를 사랑하지만 내가 사랑하지 않는 연인"],
+["평생 돈 걱정 없이 혼자 살기","가난하지만 사랑하는 사람과 살기"],
+["지금 당장 1억 받기","10년 후 10억 받기"],
+["인터넷 없이 1년 살기","친구 없이 1년 살기"],
+["매일 같은 맛있는 음식 먹기","매일 다른 맛없는 음식 먹기"],
+["항상 솔직해서 상처 주기","항상 거짓말로 맞춰주기"],
+["외모는 완벽하지만 성격 최악인 연인과 살기","외모는 평범하지만 성격 완벽한 연인과 살기"],
+["평생 여름 날씨에서 살기","평생 겨울 날씨에서 살기"],
+["게임만 하면서 살기","공부만 하면서 살기"],
+["기억을 10년 잃고 살기","앞으로 10년 미래를 모른 채 살기"],
+
+["평생 혼자 여행 다니기","평생 집에서만 살기"],
+["매일 운동해야 하는 삶","평생 운동 안 하고 살기"],
+["항상 늦게 자는 생활 유지하기","항상 일찍 자야 하는 생활 유지하기"],
+["평생 SNS를 못 하고 살기","평생 게임을 못 하고 살기"],
+["항상 바쁘게 살면서 성취하기","항상 여유롭게 살지만 성취 없이 살기"],
+["완벽하지만 재미없는 삶 살기","불안정하지만 재미있는 삶 살기"],
+["평생 비 오는 날씨 속에서 살기","평생 무더운 날씨 속에서 살기"],
+["항상 선택을 후회하며 살기","항상 선택에 무감각하게 살기"],
+["연락 집착이 심한 연인과 살기","연락을 거의 하지 않는 연인과 살기"],
+["평생 한 사람만 깊게 사랑하기","여러 사람을 가볍게 사랑하기"],
+
+["항상 계획대로만 사는 삶","항상 즉흥적으로 사는 삶"],
+["평생 한 직장에서만 일하기","여러 직장을 옮겨 다니며 살기"],
+["지금 행복하지만 미래 불안한 삶","지금 힘들지만 미래 안정된 삶"],
+["돈은 많지만 시간 없는 삶","시간은 많지만 돈 없는 삶"],
+["평생 일만 하며 살기","평생 놀기만 하며 살기"],
+["미래를 전부 알고 살기","과거를 바꿀 수 있는 능력 얻기"],
+["평생 실패 없이 살기","큰 성공 한 번 하고 나머지 실패하며 살기"],
+["안정적인 삶만 선택하며 살기","위험하지만 도전적인 삶 살기"],
+["평생 한 도시에서만 살기","계속 이사 다니며 살기"],
+["항상 바쁘게 살기","항상 할 일 없이 살기"],
+
+["지금 편하게 살기","노후에 편하게 살기"],
+["평생 책임 없이 살기","평생 책임을 짊어지고 살기"],
+["노력하지만 계속 실패하는 삶","노력 없이 운으로 성공하는 삶"],
+["돈만 많은 삶 살기","시간만 많은 삶 살기"],
+["목표 없이 편하게 살기","목표를 위해 고생하며 살기"],
+["평생 도전만 하며 살기","평생 안정만 추구하며 살기"],
+["항상 경쟁 속에서 살기","경쟁 없이 평화롭게 살기"],
+["평생 공부만 하며 살기","평생 육체노동만 하며 살기"],
+["지금 소비하며 살기","미래를 위해 저축만 하며 살기"],
+["평생 무명으로 살기","짧게 유명해지고 잊히기"],
+
+["평생 실패 반복하기","아예 도전하지 않고 살기"],
+["한 분야에서 최고 되기","여러 분야에서 평균 수준 유지하기"],
+["평생 노력만 하며 살기","평생 운에 맡기며 살기"],
+["지금 손해 보며 살기","나중에 이득 보기"],
+["모든 결정을 혼자 내리기","항상 남의 의견 따라가기"],
+["평생 자유롭게 살기","평생 안정적으로 살기"],
+["지금 행복하게 살기","미래 행복을 위해 참고 살기"],
+["평생 일에만 집중하기","평생 여유롭게 살기"],
+["성공을 선택하며 살기","행복을 선택하며 살기"],
+["현실적인 삶 살기","꿈을 쫓는 삶 살기"],
+
+["평생 양치 못 하고 살기","평생 샤워 못 하고 살기"],
+["카레 맛이 나는 똥 먹기","똥 맛이 나는 카레 먹기"],
+["항상 양말이 젖은 상태로 살기","항상 속옷이 불편한 상태로 살기"],
+["머리카락이 계속 자라는 상태로 살기","손톱이 계속 자라는 상태로 살기"],
+["평생 코가 막힌 상태로 살기","평생 입냄새 나는 상태로 살기"],
+["항상 졸린 상태로 살기","항상 피곤한 상태로 살기"],
+["평생 땀이 많이 나는 체질로 살기","평생 추위를 계속 느끼며 살기"],
+["항상 늦잠 자며 살기","항상 새벽에 일어나야 하는 삶"],
+["평생 스마트폰 없이 살기","평생 컴퓨터 없이 살기"],
+["항상 와이파이 없는 환경에서 살기","항상 느린 인터넷 환경에서 살기"],
+
+["평생 배고픔을 느끼며 살기","평생 포만감만 느끼며 살기"],
+["평생 커피만 마시며 살기","평생 물만 마시며 살기"],
+["평생 단 음식만 먹기","평생 짠 음식만 먹기"],
+["평생 매운 음식만 먹기","평생 싱거운 음식만 먹기"],
+["평생 잠 부족 상태로 살기","평생 할 일 없이 살기"],
+["평생 같은 옷만 입고 살기","평생 이상한 옷만 입고 살기"],
+["평생 같은 음악만 듣기","평생 음악 없이 살기"],
+["평생 영화만 보며 살기","평생 게임만 하며 살기"],
+["평생 책만 읽으며 살기","평생 영상만 보며 살기"],
+["평생 SNS 없이 살기","평생 게임 없이 살기"],
+
+["평생 웃기만 하며 살기","평생 울기만 하며 살기"],
+["평생 혼잣말만 하며 살기","평생 말을 못 하며 살기"],
+["평생 춤추며 살기","평생 노래하며 살기"],
+["평생 달리기만 하며 살기","평생 걷기만 하며 살기"],
+["평생 앉아서만 살기","평생 서서만 살기"],
+["평생 낮만 존재하는 세계에서 살기","평생 밤만 존재하는 세계에서 살기"],
+["평생 비만 오는 세상에서 살기","평생 눈만 오는 세상에서 살기"],
+["항상 배부른 상태로 살기","항상 배고픈 상태로 살기"],
+["항상 졸린 상태 유지","항상 긴장된 상태 유지"],
+["평생 무표정으로 살기","평생 과장된 표정으로 살기"],
+
+["매일 같은 하루를 반복하며 살기","매일 완전히 다른 하루를 살기"],
+["시간을 멈출 수 있는 능력 갖기","시간을 빠르게 흐르게 하는 능력 갖기"],
+["과거로 돌아갈 수 있는 능력 얻기","미래로 갈 수 있는 능력 얻기"],
+["투명인간으로 살기","하나의 초능력 얻고 살기"],
+["평생 기억력이 완벽한 상태로 살기","평생 기억력이 나쁜 상태로 살기"],
+["항상 정직하게만 살기","항상 거짓말하며 살기"],
+["항상 선택을 실패하며 살기","선택에 대한 감정이 사라진 채 살기"],
+
+["행복하지만 이유를 모르는 삶 살기","불행하지만 이유를 아는 삶 살기"],
+["자유롭지만 외로운 삶 살기","소속되었지만 억압받는 삶 살기"],
+["평생 혼자 생각하며 살기","항상 타인과 생각을 공유하며 살기"],
+["내 선택 없이 정해진 삶 살기","모든 선택에 책임지는 삶 살기"],
+["항상 옳은 선택만 하며 살기","틀릴 수 있지만 자유롭게 선택하며 살기"],
+["감정 없이 이성적으로만 살기","이성 없이 감정적으로만 살기"],
+["기억을 완벽히 유지하며 살기","망각할 수 있는 능력 가지고 살기"],
+["과거를 완전히 잊고 살기","미래를 전혀 모른 채 살기"],
+["항상 만족하며 살기","항상 성장하려 노력하며 살기"],
+["평생 행복하기만 한 삶","의미 있는 고통이 있는 삶"],
+
+["진실만 말하며 살기","행복을 위해 거짓말하며 살기"],
+["항상 계획적으로 살기","항상 즉흥적으로 살기"],
+["현실만 바라보며 살기","이상만 추구하며 살기"],
+["평생 혼자 살기","평생 누군가와 함께 살기"],
+["항상 확신을 가지고 살기","항상 고민하며 살기"],
+["완벽한 사람이 되어 살기","진짜 나로 살기"],
+["평생 안정적으로 살기","평생 변화 속에서 살기"]
+];
+function nextQ(){
+    let curQ = qs[Math.floor(Math.random()*qs.length)];
+    document.getElementById("vsQ").innerText = "당신의 선택은?";
+    document.getElementById("A").innerText = curQ[0]; document.getElementById("B").innerText = curQ[1];
+    document.getElementById("vsResult").innerText = "";
+}
+function pick(s){ document.getElementById("vsResult").innerText = "선택 완료!"; }
+nextQ();
+
+const canvasBg = document.getElementById("bgCanvas");
+const ctxBg = canvasBg.getContext("2d");
+canvasBg.width = window.innerWidth; canvasBg.height = window.innerHeight;
+let particles = [];
+for(let i=0; i<60; i++){ particles.push({ x: Math.random()*canvasBg.width, y: Math.random()*canvasBg.height, r: 2, dx: (Math.random()-0.5), dy: (Math.random()-0.5)}); }
+function animateParticles(){
+    ctxBg.clearRect(0,0,canvasBg.width, canvasBg.height); ctxBg.fillStyle = "rgba(255,255,255,0.4)";
+    particles.forEach(p => { p.x+=p.dx; p.y+=p.dy; if(p.x<0||p.x>canvasBg.width) p.dx*=-1; if(p.y<0||p.y>canvasBg.height) p.dy*=-1; ctxBg.beginPath(); ctxBg.arc(p.x,p.y,p.r,0,Math.PI*2); ctxBg.fill(); });
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+window.onresize = () => { canvasBg.width = window.innerWidth; canvasBg.height = window.innerHeight; };
+</script>
+
+</body>
+</html>
